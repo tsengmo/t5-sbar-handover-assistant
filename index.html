@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T5：SBAR 交班摘要與家屬訊息草擬</title>
+<style>
+  body { font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #222; }
+  h1 { font-size: 1.5em; }
+  h2 { font-size: 1.2em; margin-top: 2em; border-bottom: 2px solid #2a7a5b; padding-bottom: 4px; }
+  .disclaimer { background: #fff3cd; border: 1px solid #e6c200; border-radius: 6px; padding: 12px; margin: 16px 0; }
+  label { display: block; margin: 10px 0 4px; font-weight: bold; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px; font-size: 1em; border: 1px solid #aaa; border-radius: 4px; }
+  textarea { min-height: 140px; font-family: inherit; }
+  button { margin: 10px 8px 0 0; padding: 9px 18px; font-size: 1em; border: none; border-radius: 6px; background: #2a7a5b; color: #fff; cursor: pointer; }
+  button.secondary { background: #666; }
+  button:hover { opacity: .9; }
+  .output { background: #f6f8f7; border: 1px solid #ccc; border-radius: 6px; padding: 14px; margin-top: 14px; white-space: pre-wrap; word-break: break-word; }
+  .output h3 { margin: 0 0 6px; font-size: 1em; color: #2a7a5b; }
+  .output p { margin: 4px 0 12px; }
+  .review { color: #b3261e; font-weight: bold; }
+  details { margin-top: 14px; }
+  pre { background: #f6f8f7; border: 1px solid #ccc; border-radius: 6px; padding: 12px; overflow: auto; font-size: .85em; }
+  .hint { color: #555; font-size: .9em; }
+</style>
+</head>
+<body>
+<h1>T5：結構化 SBAR 交班摘要與家屬訊息草擬</h1>
+<p>自動過濾當班群組洗版訊息（如「收到」「OK」「+1」），整理為 SBAR 四段式交班摘要，並依事件類型產出語氣一致的家屬訊息草稿。本頁面為瀏覽器版，核心邏輯與 Node.js 版（<code>src/t5Handover.js</code>）相同，不需安裝任何軟體、也不會將資料上傳到任何伺服器。</p>
+<div class="disclaimer">⚠️ <strong>重要提醒：</strong>本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。家屬訊息皆為草稿，不得自動對外發送；SBAR 評估段僅供觀察提醒，不作醫療診斷。</div>
+
+<h2>一、SBAR 交班摘要</h2>
+<label for="shiftName">班別名稱</label>
+<input id="shiftName" type="text" value="日班交小夜班">
+
+<label for="logs">交班紀錄（每行一筆，格式：個案編號 | 內容 | 優先度 high/normal | 追蹤事項（可省略））</label>
+<textarea id="logs" placeholder="例：Case_A01 | 下午點心時間咳嗽兩聲，飲水改採小口慢飲 | high | 晚餐進食前再確認吞嚥與精神狀況"></textarea>
+<p class="hint">優先度填 <code>high</code> 者會列為高優先交班事項；「收到」「好的」「OK」「謝謝」「+1」等洗版訊息會自動過濾。</p>
+<button id="btnSbar" type="button">產生 SBAR 摘要</button>
+<button id="btnLoadDemo" type="button" class="secondary">載入示範資料</button>
+<button id="btnClearLogs" type="button" class="secondary">清除</button>
+<div id="sbarOutput" class="output" hidden></div>
+
+<h2>二、家屬訊息草稿</h2>
+<label for="caseId">個案編號</label>
+<input id="caseId" type="text" value="Case_A01">
+<label for="eventType">事件類型</label>
+<select id="eventType">
+  <option value="routine">日常近況</option>
+  <option value="dietary_note">飲食／生活交代</option>
+  <option value="minor_incident" selected>輕微事件</option>
+  <option value="activity_share">活動分享</option>
+</select>
+<label for="detail">細節說明</label>
+<input id="detail" type="text" value="下午點心時輕微咳嗽，已調整為小口慢飲並持續觀察">
+<button id="btnFamily" type="button">產生家屬訊息草稿</button>
+<div id="familyOutput" class="output" hidden></div>
+
+<h2>三、結果匯出</h2>
+<p><button id="btnDownload" type="button">下載結果 JSON</button></p>
+<details>
+  <summary>查看內建示範輸出（data/exports/2026-12-09_T5交班SBAR與家屬訊息草稿.json）</summary>
+  <pre id="demoExport"></pre>
+</details>
+
+<script>
+'use strict';
+
+/* ===== 核心邏輯（改寫自 src/t5Handover.js，瀏覽器版：移除 ES Module export，邏輯不變）===== */
+
+const T5_DISCLAIMER =
+  '本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。';
+
+const FAMILY_TEMPLATES = {
+  routine: (caseId, detail) =>
+    `您好，今日 ${caseId} 在機構作息與參與活動狀況穩定（${detail}），請家屬放心。`,
+  dietary_note: (caseId, detail) =>
+    `您好，機構已收到您針對 ${caseId} 的飲食／生活交代（${detail}），已同步轉知跨班照護團隊配合留意。`,
+  minor_incident: (caseId, detail) =>
+    `您好，今日照護團隊觀察到 ${caseId} 有輕微狀況（${detail}），已於第一時間協助處理與安撫，目前由護理人員持續觀察中，若有進一步變化將立即與您聯繫。`,
+  activity_share: (caseId, detail) =>
+    `您好，今日 ${caseId} 參與團體活動表現非常棒（${detail}），照護團隊特別與您分享這份喜悅！`
+};
+
+/**
+ * 將當班雜亂交班紀錄過濾洗版後，整理為 SBAR 結構化交班摘要
+ */
+function buildStandaloneSbar(shiftName, logs) {
+  const validLogs = logs.filter((l) => !/^(收到|好的|OK|謝謝|\+1)$/i.test(l.text.trim()));
+  const urgent = validLogs.filter((l) => l.priority === 'high');
+  const normal = validLogs.filter((l) => l.priority !== 'high');
+
+  return {
+    shiftName,
+    totalRaw: logs.length,
+    filteredValid: validLogs.length,
+    sbar: {
+      S_Situation:
+        urgent.length > 0
+          ? `${shiftName} 共有 ${urgent.length} 項高優先交班事項：${urgent.map((u) => `${u.caseId}(${u.text})`).join('；')}。`
+          : `${shiftName} 整體照護平順，無高風險突發事件。`,
+      B_Background: `本班共彙整 ${validLogs.length} 筆有效交班資訊（過濾 ${logs.length - validLogs.length} 則純貼圖/洗版訊息）。`,
+      A_Assessment:
+        urgent.length > 0
+          ? `需特別留意 ${urgent.map((u) => u.caseId).join('、')} 後續生命徵象與進食反應（僅供觀察提醒，不作醫療診斷）。`
+          : '其餘長輩皆依常規作息進行。',
+      R_Recommendation: [
+        ...urgent.map((u) => `[優先追蹤] ${u.caseId}：${u.followUp || '接班後 1 小時內再次確認狀況'}`),
+        ...normal.map((n) => `[常規提醒] ${n.caseId}：${n.text}`)
+      ]
+    },
+    disclaimer: T5_DISCLAIMER
+  };
+}
+
+/**
+ * 依事件類型產出語氣一致的家屬訊息草稿
+ */
+function draftFamilyMessage({ caseId, eventType = 'routine', detail }) {
+  const builder = FAMILY_TEMPLATES[eventType] || FAMILY_TEMPLATES.routine;
+  return {
+    caseId,
+    eventType,
+    reviewStatus: 'DRAFT（待社工/護理師審閱確認，不得自動對外發送）',
+    messageDraft: builder(caseId, detail),
+    disclaimer: T5_DISCLAIMER
+  };
+}
+
+/* ===== 內建示範資料（改寫自 scripts/runDemo.js 與 data/exports 匯出檔）===== */
+
+const DEMO_LOGS = [
+  { caseId: '全體', text: '收到', priority: 'noise' },
+  { caseId: '全體', text: 'OK', priority: 'noise' },
+  { caseId: 'Case_A01', text: '下午點心時間咳嗽兩聲，飲水改採小口慢飲', priority: 'high', followUp: '晚餐進食前再確認吞嚥與精神狀況' },
+  { caseId: 'Case_B02', text: '家屬交代明天帶備用衣物', priority: 'normal' }
+];
+
+const DEMO_EXPORT = {
+  sbarResult: {
+    shiftName: '日班交小夜班',
+    totalRaw: 4,
+    filteredValid: 2,
+    sbar: {
+      S_Situation: '日班交小夜班 共有 1 項高優先交班事項：Case_A01(下午點心時間咳嗽兩聲，飲水改採小口慢飲)。',
+      B_Background: '本班共彙整 2 筆有效交班資訊（過濾 2 則純貼圖/洗版訊息）。',
+      A_Assessment: '需特別留意 Case_A01 後續生命徵象與進食反應（僅供觀察提醒，不作醫療診斷）。',
+      R_Recommendation: [
+        '[優先追蹤] Case_A01：晚餐進食前再確認吞嚥與精神狀況',
+        '[常規提醒] Case_B02：家屬交代明天帶備用衣物'
+      ]
+    },
+    disclaimer: '本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。'
+  },
+  familyDrafts: [
+    {
+      caseId: 'Case_A01',
+      eventType: 'minor_incident',
+      reviewStatus: 'DRAFT（待社工/護理師審閱確認，不得自動對外發送）',
+      messageDraft: '您好，今日照護團隊觀察到 Case_A01 有輕微狀況（下午點心時輕微咳嗽，已調整為小口慢飲並持續觀察），已於第一時間協助處理與安撫，目前由護理人員持續觀察中，若有進一步變化將立即與您聯繫。',
+      disclaimer: '本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。'
+    },
+    {
+      caseId: 'Case_B02',
+      eventType: 'dietary_note',
+      reviewStatus: 'DRAFT（待社工/護理師審閱確認，不得自動對外發送）',
+      messageDraft: '您好，機構已收到您針對 Case_B02 的飲食／生活交代（明日協助提醒家屬攜帶備用衣物），已同步轉知跨班照護團隊配合留意。',
+      disclaimer: '本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。'
+    }
+  ]
+};
+
+/* ===== 瀏覽器 UI（取代 Node.js 的 fs/path：改用 DOM 輸入與 Blob 下載）===== */
+
+let lastSbar = null;
+let lastFamily = null;
+
+function parseLogs(text) {
+  return text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+    const parts = line.split('|').map((p) => p.trim());
+    return {
+      caseId: parts[0] || '未填',
+      text: parts[1] || '',
+      priority: (parts[2] || 'normal').toLowerCase(),
+      followUp: parts[3] || undefined
+    };
+  });
+}
+
+function logsToText(logs) {
+  return logs.map((l) => [l.caseId, l.text, l.priority, l.followUp || ''].join(' | ')).join('\n');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+document.getElementById('btnLoadDemo').addEventListener('click', () => {
+  document.getElementById('shiftName').value = '日班交小夜班';
+  document.getElementById('logs').value = logsToText(DEMO_LOGS);
+});
+
+document.getElementById('btnClearLogs').addEventListener('click', () => {
+  document.getElementById('logs').value = '';
+  document.getElementById('sbarOutput').hidden = true;
+  lastSbar = null;
+});
+
+document.getElementById('btnSbar').addEventListener('click', () => {
+  const shiftName = document.getElementById('shiftName').value.trim() || '本班';
+  const logs = parseLogs(document.getElementById('logs').value);
+  const out = document.getElementById('sbarOutput');
+  if (logs.length === 0) {
+    out.hidden = false;
+    out.innerHTML = '<p>請先輸入至少一筆交班紀錄。</p>';
+    return;
+  }
+  lastSbar = buildStandaloneSbar(shiftName, logs);
+  const s = lastSbar.sbar;
+  out.hidden = false;
+  out.innerHTML =
+    '<h3>SBAR 交班摘要（' + escapeHtml(lastSbar.shiftName) + '）</h3>' +
+    '<p>原始 ' + lastSbar.totalRaw + ' 筆，有效 ' + lastSbar.filteredValid + ' 筆。</p>' +
+    '<h3>S — 情境 Situation</h3><p>' + escapeHtml(s.S_Situation) + '</p>' +
+    '<h3>B — 背景 Background</h3><p>' + escapeHtml(s.B_Background) + '</p>' +
+    '<h3>A — 評估 Assessment</h3><p>' + escapeHtml(s.A_Assessment) + '</p>' +
+    '<h3>R — 建議 Recommendation</h3><p>' + s.R_Recommendation.map(escapeHtml).join('<br>') + '</p>' +
+    '<p>' + escapeHtml(lastSbar.disclaimer) + '</p>';
+});
+
+document.getElementById('btnFamily').addEventListener('click', () => {
+  const draft = draftFamilyMessage({
+    caseId: document.getElementById('caseId').value.trim() || '未填',
+    eventType: document.getElementById('eventType').value,
+    detail: document.getElementById('detail').value.trim()
+  });
+  lastFamily = draft;
+  const out = document.getElementById('familyOutput');
+  out.hidden = false;
+  out.innerHTML =
+    '<h3>家屬訊息草稿（' + escapeHtml(draft.caseId) + '）</h3>' +
+    '<p class="review">' + escapeHtml(draft.reviewStatus) + '</p>' +
+    '<p>' + escapeHtml(draft.messageDraft) + '</p>' +
+    '<p>' + escapeHtml(draft.disclaimer) + '</p>';
+});
+
+document.getElementById('btnDownload').addEventListener('click', () => {
+  const data = {
+    sbarResult: lastSbar || DEMO_EXPORT.sbarResult,
+    familyDrafts: lastFamily ? [lastFamily] : DEMO_EXPORT.familyDrafts
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'T5交班SBAR與家屬訊息草稿.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// 頁面載入時顯示內建示範輸出，並預填示範交班紀錄
+document.getElementById('demoExport').textContent = JSON.stringify(DEMO_EXPORT, null, 2);
+document.getElementById('logs').value = logsToText(DEMO_LOGS);
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "sbarResult": {
+    "shiftName": "日班交小夜班",
+    "totalRaw": 4,
+    "filteredValid": 2,
+    "sbar": {
+      "S_Situation": "日班交小夜班 共有 1 項高優先交班事項：Case_A01(下午點心時間咳嗽兩聲，飲水改採小口慢飲)。",
+      "B_Background": "本班共彙整 2 筆有效交班資訊（過濾 2 則純貼圖/洗版訊息）。",
+      "A_Assessment": "需特別留意 Case_A01 後續生命徵象與進食反應（僅供觀察提醒，不作醫療診斷）。",
+      "R_Recommendation": [
+        "[優先追蹤] Case_A01：晚餐進食前再確認吞嚥與精神狀況",
+        "[常規提醒] Case_B02：家屬交代明天帶備用衣物"
+      ]
+    },
+    "disclaimer": "本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。"
+  },
+  "familyDrafts": [
+    {
+      "caseId": "Case_A01",
+      "eventType": "minor_incident",
+      "reviewStatus": "DRAFT（待社工/護理師審閱確認，不得自動對外發送）",
+      "messageDraft": "您好，今日照護團隊觀察到 Case_A01 有輕微狀況（下午點心時輕微咳嗽，已調整為小口慢飲並持續觀察），已於第一時間協助處理與安撫，目前由護理人員持續觀察中，若有進一步變化將立即與您聯繫。",
+      "disclaimer": "本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。"
+    },
+    {
+      "caseId": "Case_B02",
+      "eventType": "dietary_note",
+      "reviewStatus": "DRAFT（待社工/護理師審閱確認，不得自動對外發送）",
+      "messageDraft": "您好，機構已收到您針對 Case_B02 的飲食／生活交代（明日協助提醒家屬攜帶備用衣物），已同步轉知跨班照護團隊配合留意。",
+      "disclaimer": "本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。"
+    }
+  ]
+}

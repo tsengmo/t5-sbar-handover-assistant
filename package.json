@@ -1,0 +1,9 @@
+{
+  "name": "ltc-t5-standalone-handover",
+  "version": "1.0.0",
+  "description": "T5 單獨版：結構化 SBAR 交班摘要與家屬訊息草擬系統",
+  "type": "module",
+  "scripts": {
+    "demo": "node scripts/runDemo.js"
+  }
+}
