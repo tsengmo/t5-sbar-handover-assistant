@@ -72,43 +72,60 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
 .app-main button{width:100%;margin-bottom:8px}
 }
 </style>
+<style id="inner-icons">
+/* ---- 儀表板內部圖示（inline SVG，離線可用，僅外觀） ---- */
+.ii{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft,#eef2ff);color:var(--accent,#334155);margin-right:9px;vertical-align:-9px}
+.ii svg{width:19px;height:19px;display:block}
+.app-main h1 .ii,.app-main h2 .ii{width:34px;height:34px;border-radius:10px;vertical-align:-10px}
+.app-main h1 .ii svg,.app-main h2 .ii svg{width:21px;height:21px}
+.app-main h3 .ii{width:28px;height:28px;vertical-align:-8px}
+.app-main button .ii{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.2);color:#fff;margin-right:7px;vertical-align:-7px}
+.app-main button .ii svg{width:16px;height:16px}
+.app-main label .ii{width:24px;height:24px;border-radius:7px;margin-right:6px;vertical-align:-7px}
+.app-main label .ii svg{width:15px;height:15px}
+.app-main .stat .ii,.app-main .count .ii{width:32px;height:32px;margin:0 0 6px}
+.app-main .info .ii,.app-main .note .ii{width:26px;height:26px;vertical-align:-8px}
+.app-main .info>div{margin:2px 0}
+.app-main .sub .ii{width:26px;height:26px}
+@media (max-width:640px){.ii{width:27px;height:27px}.app-main h1 .ii,.app-main h2 .ii{width:30px;height:30px}}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 10h22a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H18l-6 5v-5H8a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z"/><path d="M10 16h18M10 21h12"/><path d="M30 32h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4l-4 3v-3"/></svg></div><div class="app-titles"><div class="app-name">T5：SBAR 交班摘要與家屬訊息草擬</div><div class="app-sub">115 智慧雨林人才培育計畫 · T5</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
 <main class="app-main">
-<h1>T5：結構化 SBAR 交班摘要與家屬訊息草擬</h1>
+<h1><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>T5：結構化 SBAR 交班摘要與家屬訊息草擬</h1>
 <p>自動過濾當班群組洗版訊息（如「收到」「OK」「+1」），整理為 SBAR 四段式交班摘要，並依事件類型產出語氣一致的家屬訊息草稿。本頁面為瀏覽器版，核心邏輯與 Node.js 版（<code>src/t5Handover.js</code>）相同，不需安裝任何軟體、也不會將資料上傳到任何伺服器。</p>
 <div class="disclaimer">⚠️ <strong>重要提醒：</strong>本內容為 AI 草擬稿，涉及健康變化或受傷之訊息須由專業人員（社工/護理師）審閱確認後方可發送。家屬訊息皆為草稿，不得自動對外發送；SBAR 評估段僅供觀察提醒，不作醫療診斷。</div>
 
-<h2>一、SBAR 交班摘要</h2>
-<label for="shiftName">班別名稱</label>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>一、SBAR 交班摘要</h2>
+<label for="shiftName"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>班別名稱</label>
 <input id="shiftName" type="text" value="日班交小夜班">
 
-<label for="logs">交班紀錄（每行一筆，格式：個案編號 | 內容 | 優先度 high/normal | 追蹤事項（可省略））</label>
+<label for="logs"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>交班紀錄（每行一筆，格式：個案編號 | 內容 | 優先度 high/normal | 追蹤事項（可省略））</label>
 <textarea id="logs" placeholder="例：Case_A01 | 下午點心時間咳嗽兩聲，飲水改採小口慢飲 | high | 晚餐進食前再確認吞嚥與精神狀況"></textarea>
 <p class="hint">優先度填 <code>high</code> 者會列為高優先交班事項；「收到」「好的」「OK」「謝謝」「+1」等洗版訊息會自動過濾。</p>
-<button id="btnSbar" type="button">產生 SBAR 摘要</button>
-<button id="btnLoadDemo" type="button" class="secondary">載入示範資料</button>
-<button id="btnClearLogs" type="button" class="secondary">清除</button>
+<button id="btnSbar" type="button"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>產生 SBAR 摘要</button>
+<button id="btnLoadDemo" type="button" class="secondary"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></span>載入示範資料</button>
+<button id="btnClearLogs" type="button" class="secondary"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></span>清除</button>
 <div id="sbarOutput" class="output" hidden></div>
 
-<h2>二、家屬訊息草稿</h2>
-<label for="caseId">個案編號</label>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>二、家屬訊息草稿</h2>
+<label for="caseId"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>個案編號</label>
 <input id="caseId" type="text" value="Case_A01">
-<label for="eventType">事件類型</label>
+<label for="eventType"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span>事件類型</label>
 <select id="eventType">
   <option value="routine">日常近況</option>
   <option value="dietary_note">飲食／生活交代</option>
   <option value="minor_incident" selected>輕微事件</option>
   <option value="activity_share">活動分享</option>
 </select>
-<label for="detail">細節說明</label>
+<label for="detail"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg></span>細節說明</label>
 <input id="detail" type="text" value="下午點心時輕微咳嗽，已調整為小口慢飲並持續觀察">
-<button id="btnFamily" type="button">產生家屬訊息草稿</button>
+<button id="btnFamily" type="button"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>產生家屬訊息草稿</button>
 <div id="familyOutput" class="output" hidden></div>
 
-<h2>三、結果匯出</h2>
-<p><button id="btnDownload" type="button">下載結果 JSON</button></p>
+<h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>三、結果匯出</h2>
+<p><button id="btnDownload" type="button"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>下載結果 JSON</button></p>
 <details>
   <summary>查看內建示範輸出（data/exports/2026-12-09_T5交班SBAR與家屬訊息草稿.json）</summary>
   <pre id="demoExport"></pre>
