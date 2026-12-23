@@ -48,3 +48,8 @@
 - **相依套件：** 無（零相依）
 - **瀏覽器版：** 純 HTML + CSS + JavaScript，無任何外部函式庫或網路請求
 - **資料格式：** JSON
+
+## 展示與下載
+
+- 線上展示（GitHub Pages）：https://tsengmo.github.io/t5-sbar-handover-assistant/
+- 下載最新版（APK／EXE）：https://github.com/tsengmo/t5-sbar-handover-assistant/releases/latest
