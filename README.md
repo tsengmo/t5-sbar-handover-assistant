@@ -49,6 +49,14 @@
 - **瀏覽器版：** 純 HTML + CSS + JavaScript，無任何外部函式庫或網路請求
 - **資料格式：** JSON
 
+## 台語語音模組（Breeze 4 整合方向）
+
+老人長照場域很多長輩習慣講台語。本專案規劃整合 **Breeze 4** 台語語音辨識（台大學生發起、聯發創新基地與聯發科教育基金會支持的台語 ASR 共創計畫）：照護者或長輩家屬用台語口述狀況，辨識成文字後整理成 SBAR 交班摘要與家屬訊息，減少語言代溝造成的漏記。
+
+- 計畫介紹：https://mashdigi.com/breeze-4-taiwanese-ai-project/
+- **整合方式**：模型本體不塞進本 repo，改用 API 呼叫或官方下載連結取得模型後推論；本專案只負責錄音、接收辨識文字與後續處理。
+- **狀態**：待 Breeze 4 釋出可用模型／API 後接上，目前功能不受影響。
+
 ## 展示與下載
 
 - 線上展示（GitHub Pages）：https://tsengmo.github.io/t5-sbar-handover-assistant/
